@@ -8,34 +8,35 @@
     (<code>build.gradle</code> / <code>build.gradle.kts</code>, <code>proguard-rules.pro</code>, <code>consumer-rules.pro</code>)
     right next to its sources and <code>AndroidManifest.xml</code>.</p>
     <p>Same structure as the built-in Android view, so you don't have to scroll down to Gradle Scripts.
-    It works with multi-module projects, version catalogs (<code>libs.versions.toml</code>), build variants and Kotlin Multiplatform source sets.</p>
-    
-    <h3>Usage:</h3>
+    It works with multi-module projects, version catalogs (local or published), build variants and Kotlin Multiplatform source sets.</p>
+
+    <h3>Usage</h3>
     <ol>
         <li>Open the Project tool window</li>
         <li>Click the dropdown at the top (where it shows "Android" or "Project")</li>
         <li>Select <b>"Android + Build"</b></li>
     </ol>
-    
-    <h3>Features:</h3>
+
+    <h3>Features</h3>
     <ul>
-        <li>Same structure as Android view (manifests, kotlin+java, res, etc.)</li>
-        <li>Build configuration files visible under each module</li>
-        <li>No more scrolling to Gradle Scripts!</li>
-        <li>Build variant and Kotlin Multiplatform source sets (debug, flavors, commonMain, androidMain, ...) nested under each source group</li>
-        <li>Gradle Scripts includes every root <code>.md</code> file, all version catalogs and <code>gradle-wrapper.properties</code></li>
-        <li><code>.github</code> folder shown at the root; optional "Other Folders" group for non-module folders</li>
-        <li><b>No restart required</b> - Install and update without restarting your IDE</li>
-        <li><b>Customizable Settings Panel</b> - Fine-tune which files and folders are shown</li>
+        <li><b>Build files under each module</b> - <code>build.gradle(.kts)</code>, ProGuard/consumer rules and <code>AndroidManifest.xml</code> alongside kotlin+java, res and assets</li>
+        <li><b>Navigate → Module Build File</b> - jump from any file to its module's build file (assign a shortcut in Keymap)</li>
+        <li><b>Gradle Scripts</b> - root build and settings files, <code>gradle.properties</code>, every root <code>.md</code> file, all <code>gradle/*.versions.toml</code> catalogs, <code>gradle-wrapper.properties</code> and the global <code>~/.gradle/gradle.properties</code></li>
+        <li><b>Published version catalogs</b> - catalogs imported in settings with <code>from("group:artifact:version")</code> are shown too, labelled <i>(Version Catalog "libs")</i></li>
+        <li><b>Build variants and Kotlin Multiplatform</b> - debug, flavors, <code>commonMain</code>, <code>androidMain</code>, ... nested under each source group; Compose Multiplatform <code>composeResources</code> under res</li>
+        <li><b>Nested Gradle builds</b> - works when the Gradle build lives in a subfolder of the opened project</li>
+        <li><code>.github</code> folder at the root, and an optional "Other Folders" group for non-module folders</li>
+        <li><b>No restart required</b> - install and update without restarting your IDE</li>
     </ul>
 
-    <h3>Settings Panel:</h3>
-    <p>Customize which files and folders appear in the "Android + Build" view. Access settings in three ways:</p>
+    <h3>Settings</h3>
+    <p>Choose which files and folders appear in the "Android + Build" view, from any of:</p>
     <ul>
         <li><b>Project view gear menu</b> - Options (⋮) → <b>Android + Build</b> while the view is active</li>
-        <li><b>Tool Window</b> - Click the "Android + Build Settings" panel on the right sidebar for quick toggles with instant preview</li>
-        <li><b>Settings Dialog</b> - Go to <b>Settings → Tools → Android + Build</b> for the standard settings experience</li>
+        <li><b>Tool window</b> - the "Android + Build Settings" panel on the right sidebar, with instant preview</li>
+        <li><b>Settings dialog</b> - <b>Settings → Tools → Android + Build</b></li>
     </ul>
+    <p><b>Use as Default for New Projects</b> (tool window or gear menu) saves your toggles so every project you open next starts with them.</p>
     <p>Available options:</p>
     <ul>
         <li><b>Source Folders</b> - Show/hide kotlin+java, res, assets, test, and androidTest sources</li>
@@ -83,7 +84,19 @@
         <iconMapper mappingFile="SmartBuildViewIconMappings.json"/>
 
         <!-- Settings service is auto-discovered via @Service annotation -->
+
+        <!-- "Saved as default for new projects" confirmation -->
+        <notificationGroup id="Android + Build" displayType="BALLOON"/>
     </extensions>
+
+    <actions>
+        <action id="com.quocnguyen.smartbuildview.GoToModuleBuildFile"
+                class="com.quocnguyen.smartbuildview.GoToModuleBuildFileAction"
+                text="Module Build File"
+                description="Open the build.gradle(.kts) of the module containing the current file">
+            <add-to-group group-id="GoToMenu" anchor="last"/>
+        </action>
+    </actions>
 
     <projectListeners>
         <!-- Shows the pane / tool window once Gradle sync adds Android modules (fresh clones) -->

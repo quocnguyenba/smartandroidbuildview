@@ -7,6 +7,7 @@ import com.intellij.ide.projectView.ProjectView
 import com.intellij.ide.projectView.impl.ProjectAbstractTreeStructureBase
 import com.intellij.ide.projectView.impl.ProjectViewPane
 import com.intellij.openapi.actionSystem.ActionUpdateThread
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.ToggleAction
@@ -101,6 +102,10 @@ class AndroidBuildViewPane(project: Project) : ProjectViewPane(project), DumbAwa
                 })
             }
         }
+        group.addSeparator()
+        group.add(object : AnAction("Use as Default for New Projects"), DumbAware {
+            override fun actionPerformed(e: AnActionEvent) = ModuleFilesSettings.saveAsDefaults(myProject)
+        })
         actionGroup.add(group)
     }
 
