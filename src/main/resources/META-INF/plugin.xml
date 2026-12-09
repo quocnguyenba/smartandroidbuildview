@@ -4,8 +4,11 @@
     <vendor email="ng.baquoc96@gmail.com" url="https://github.com/quocnguyenba">Quoc Nguyen</vendor>
 
     <description><![CDATA[
-    Adds a new "Android + Build" view that shows the same structure as Android view, 
-    but with build.gradle, proguard-rules.pro, and consumer-rules.pro visible under each module.
+    <p>An Android Studio project view that shows each module's <b>Gradle build files</b>
+    (<code>build.gradle</code> / <code>build.gradle.kts</code>, <code>proguard-rules.pro</code>, <code>consumer-rules.pro</code>)
+    right next to its sources and <code>AndroidManifest.xml</code>.</p>
+    <p>Same structure as the built-in Android view, so you don't have to scroll down to Gradle Scripts.
+    It works with multi-module projects, version catalogs (<code>libs.versions.toml</code>), build variants and Kotlin Multiplatform source sets.</p>
     
     <h3>Usage:</h3>
     <ol>
@@ -19,15 +22,19 @@
         <li>Same structure as Android view (manifests, kotlin+java, res, etc.)</li>
         <li>Build configuration files visible under each module</li>
         <li>No more scrolling to Gradle Scripts!</li>
+        <li>Build variant and Kotlin Multiplatform source sets (debug, flavors, commonMain, androidMain, ...) nested under each source group</li>
+        <li>Gradle Scripts includes every root <code>.md</code> file, all version catalogs and <code>gradle-wrapper.properties</code></li>
+        <li><code>.github</code> folder shown at the root; optional "Other Folders" group for non-module folders</li>
         <li><b>No restart required</b> - Install and update without restarting your IDE</li>
         <li><b>Customizable Settings Panel</b> - Fine-tune which files and folders are shown</li>
     </ul>
 
     <h3>Settings Panel:</h3>
-    <p>Customize which files and folders appear in the "Android + Build" view. Access settings in two ways:</p>
+    <p>Customize which files and folders appear in the "Android + Build" view. Access settings in three ways:</p>
     <ul>
-        <li><b>Tool Window</b> - Click the "Build View Settings" panel on the right sidebar for quick toggles with instant preview</li>
-        <li><b>Settings Dialog</b> - Go to <b>Settings → Tools → Android + Build View</b> for the standard settings experience</li>
+        <li><b>Project view gear menu</b> - Options (⋮) → <b>Android + Build</b> while the view is active</li>
+        <li><b>Tool Window</b> - Click the "Android + Build Settings" panel on the right sidebar for quick toggles with instant preview</li>
+        <li><b>Settings Dialog</b> - Go to <b>Settings → Tools → Android + Build</b> for the standard settings experience</li>
     </ul>
     <p>Available options:</p>
     <ul>
@@ -61,7 +68,7 @@
             parentId="tools"
             instance="com.quocnguyen.smartbuildview.AndroidBuildViewConfigurable"
             id="com.quocnguyen.smartbuildview.AndroidBuildViewConfigurable"
-            displayName="Android + Build View"
+            displayName="Android + Build"
             nonDefaultProject="true"/>
 
         <!-- Settings Tool Window on the right bar -->
@@ -70,8 +77,17 @@
             anchor="right"
             secondary="true"
             factoryClass="com.quocnguyen.smartbuildview.AndroidBuildSettingsToolWindowFactory"
-            icon="/META-INF/pluginIcon.svg"/>
+            icon="/icons/toolWindow.svg"/>
+
+        <!-- New UI uses icons/expui/toolWindow.svg (16x16) and toolWindow@20x20.svg (tool window bar) -->
+        <iconMapper mappingFile="SmartBuildViewIconMappings.json"/>
 
         <!-- Settings service is auto-discovered via @Service annotation -->
     </extensions>
+
+    <projectListeners>
+        <!-- Shows the pane / tool window once Gradle sync adds Android modules (fresh clones) -->
+        <listener class="com.quocnguyen.smartbuildview.AndroidModulesListener"
+                  topic="com.intellij.openapi.project.ModuleListener"/>
+    </projectListeners>
 </idea-plugin>

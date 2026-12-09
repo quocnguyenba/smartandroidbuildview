@@ -4,7 +4,7 @@
 [![Build](https://github.com/quocnguyenba/smartandroidbuildview/actions/workflows/build.yml/badge.svg)](https://github.com/quocnguyenba/smartandroidbuildview/actions/workflows/build.yml)
 [![JetBrains Marketplace](https://img.shields.io/badge/JetBrains%20Marketplace-30136-blue.svg)](https://plugins.jetbrains.com/plugin/30136-android--build-files-view)
 
-An IntelliJ IDEA / Android Studio plugin that adds a new **"Android + Build"** project view, combining the familiar Android view structure with immediate access to build configuration files under each module.
+An Android Studio / IntelliJ IDEA plugin that adds an **"Android + Build"** project view: it shows each module's Gradle build files (`build.gradle` / `build.gradle.kts`, `proguard-rules.pro`, `consumer-rules.pro`) right next to its sources and `AndroidManifest.xml`. It has the same structure as the built-in Android view, so you don't have to scroll down to Gradle Scripts.
 
 ## Features
 
@@ -38,7 +38,7 @@ Or install directly from the IDE:
 
 ## Usage
 
-### Switching to Android + Build View
+### Switching to the Android + Build view
 
 1. Open the Project tool window (usually on the left side)
 2. Click the dropdown at the top (where it shows "Android", "Project", etc.)
