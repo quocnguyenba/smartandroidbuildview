@@ -21,25 +21,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       
-      # Cache IntelliJ SDK and Gradle dependencies
-      - name: Cache IntelliJ SDK and Gradle
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.cache/JetBrains
-            ~/Library/Caches/JetBrains
-            build/idea-sandbox
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-intellij-${{ hashFiles('build.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-intellij-
-      
-      # Setup Gradle (caching handled by actions/cache above)
+      # Restores the Gradle cache seeded by the main branch build. Read-only: verifyPlugin downloads
+      # several IDEs (tens of GB), which would exceed the repo's 10 GB cache budget and evict the
+      # useful entries if saved.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-disabled: true
+          cache-read-only: true
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
