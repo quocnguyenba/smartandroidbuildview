@@ -47,7 +47,7 @@ class AndroidBuildTreeStructureProvider : TreeStructureProvider, DumbAware {
      * Excludes the root project module (just the project name without any submodule).
      */
     private fun buildModuleHierarchy(project: Project, settings: ViewSettings?): MutableCollection<AbstractTreeNode<*>> {
-        val fileSettings = ModuleFilesSettings.getInstance(project)
+        val fileSettings = ModuleFilesSettings.getInstance(project).state
         
         // Collect all module names to check for parent-child relationships
         val allModuleNames = ModuleManager.getInstance(project).modules.map { it.name }.toSet()
