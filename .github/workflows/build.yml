@@ -1,18 +1,16 @@
 name: Build Plugin
 
+# GitHub Flow: feature/* and fix/* branch from main and merge back via PR; releases are tags on main.
 on:
   push:
     branches:
-      # main/develop pushes (PR merges) are what seed the Gradle cache; see setup-gradle below.
+      # main pushes (PR merges) are what seed the Gradle cache; see setup-gradle below.
       - main
-      - develop
       - 'feature/*'
       - 'fix/*'
   pull_request:
     branches:
-      - develop
       - main
-      - 'version/*'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,13 +27,13 @@ jobs:
       
       # Caches the Gradle User Home: wrapper, dependencies and the IntelliJ Platform IDE
       # (IntelliJ Platform Gradle Plugin 2.x stores it under ~/.gradle/caches).
-      # GitHub only lets a run restore caches from its own branch, the default branch (main)
-      # and, for PRs, the base branch. So only main/develop write the cache; feature branches
-      # and PRs read it instead of each saving their own 1.7 GB copy.
+      # GitHub only lets a run restore caches from its own branch and the default branch (main).
+      # So only main writes the cache; feature branches and PRs read it instead of each saving
+      # their own 1.7 GB copy.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
           # Lets setup-gradle save/restore the configuration cache ("Configuration cache entry reused").
           # Create once: openssl rand -base64 16 -> repo secret GRADLE_ENCRYPTION_KEY. Skipped if unset.
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
