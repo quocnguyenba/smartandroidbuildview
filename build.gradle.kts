@@ -1,81 +1,93 @@
-import org.jetbrains.intellij.tasks.RunPluginVerifierTask
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     id("java")
-    id("org.jetbrains.kotlin.jvm") version "2.0.21"
-    id("org.jetbrains.intellij") version "1.17.4"
+    id("org.jetbrains.kotlin.jvm") version "2.5.0"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 group = "com.quocnguyen.smartbuildview"
-version = "1.1.3"
+version = "1.2.1"
 
 repositories {
     mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
 dependencies {
+    intellijPlatform {
+        // Build against the minimum supported version (sinceBuild 241)
+        intellijIdeaCommunity("2024.1")
+        bundledPlugins("com.intellij.java", "org.jetbrains.kotlin")
+        pluginVerifier()
+        zipSigner()
+    }
+
     // JUnit 5 for testing
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.1")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.1")
     testImplementation("org.junit.jupiter:junit-jupiter-params:5.10.1")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.1")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.1") // required by Gradle 9
 }
 
-intellij {
-    version.set("2024.1")
-    type.set("IC") // IntelliJ IDEA Community Edition
-    
-    // Core plugin dependencies
-    plugins.set(listOf(
-        "com.intellij.java",
-        "org.jetbrains.kotlin"
-    ))
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
-tasks {
-    withType<JavaCompile> {
-        sourceCompatibility = "17"
-        targetCompatibility = "17"
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        // Don't generate bridge overrides for platform interface default methods (e.g. every
+        // ToolWindowFactory default). Those bridges call deprecated/experimental/internal APIs the
+        // plugin never uses, which the Marketplace Plugin Verifier then reports as warnings.
+        jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
     }
-    
-    withType<KotlinCompile> {
-        compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+}
+
+intellijPlatform {
+    pluginConfiguration {
+        version = project.version.toString()
+        ideaVersion {
+            sinceBuild = "241"
+            untilBuild = provider { null } // No upper limit - compatible with all future versions
+        }
     }
 
-    test {
-        useJUnitPlatform()
-    }
-
-    patchPluginXml {
-        version.set(project.version.toString())
-        sinceBuild.set("241")
-        untilBuild.set("") // No upper limit - compatible with all future versions
-    }
-
-    // Configure Plugin Verifier to test against specific IDE versions
-    runPluginVerifier {
-        ideVersions.set(listOf(
-            "2024.1",    // Minimum supported version
-            "2024.2",    // Test with newer version
-            "2024.3"     // Test with latest stable
-        ))
-        // Fail build if compatibility issues are found
-        failureLevel.set(
-            listOf(
-                RunPluginVerifierTask.FailureLevel.COMPATIBILITY_PROBLEMS,
-                RunPluginVerifierTask.FailureLevel.INVALID_PLUGIN
-            )
+    // `./gradlew verifyPlugin` checks against the IDE releases JetBrains currently recommends
+    // for the sinceBuild..untilBuild range, so the list never goes stale.
+    pluginVerification {
+        ides {
+            recommended()
+        }
+        failureLevel = listOf(
+            VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+            VerifyPluginTask.FailureLevel.INVALID_PLUGIN
         )
     }
 
-    signPlugin {
-        certificateChain.set(System.getenv("CERTIFICATE_CHAIN"))
-        privateKey.set(System.getenv("PRIVATE_KEY"))
-        password.set(System.getenv("PRIVATE_KEY_PASSWORD"))
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
     }
 
-    publishPlugin {
-        token.set(System.getenv("PUBLISH_TOKEN"))
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+// The IntelliJ Platform plugin always wires a `testUi` source set with Starter (UI test) dependencies pinned to
+// the platform version. No Starter release exists for 241, so IDE sync fails resolving it. This project has no
+// UI tests, so drop those dependencies. Remove this block if UI tests are added (and target a platform Starter supports).
+configurations.named("testUiImplementation") {
+    withDependencies { removeIf { it.group == "com.jetbrains.intellij.tools" } }
 }
