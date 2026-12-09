@@ -34,9 +34,20 @@ class ModuleFilesSettingsTest {
     }
 
     @Test
+    fun `test loaded project state is marked initialized so it is always saved`() {
+        // Settings saved by older versions have no marker; loading them must keep them (not re-apply app defaults).
+        val settings = ModuleFilesSettings()
+        settings.loadState(ModuleFilesSettings.State(showRes = false, initialized = false))
+
+        assertTrue(settings.state.initialized)
+        assertFalse(settings.state.showRes)
+        assertFalse(ModuleFilesSettings.State().initialized, "Marker must differ from the default to be written")
+    }
+
+    @Test
     fun `test every setting appears exactly once in the shared UI option list`() {
         val listed = SETTING_GROUPS.flatMap { (_, options) -> options.map { it.property.name } }
-        val stateProperties = ModuleFilesSettings.State::class.java.declaredFields.map { it.name }
+        val stateProperties = ModuleFilesSettings.State::class.java.declaredFields.map { it.name } - "initialized"
 
         assertEquals(listed.size, listed.toSet().size, "Duplicate option")
         assertEquals(stateProperties.toSet(), listed.toSet(), "Every State flag needs a UI option")

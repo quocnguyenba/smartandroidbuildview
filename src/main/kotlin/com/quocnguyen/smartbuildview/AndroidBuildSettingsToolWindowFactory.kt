@@ -54,6 +54,10 @@ class AndroidBuildSettingsToolWindowFactory : ToolWindowFactory, DumbAware {
                     }
                 }
             }
+            row {
+                button("Use as Default for New Projects") { ModuleFilesSettings.saveAsDefaults(project) }
+                    .comment("Projects without their own settings start with these toggles.")
+            }
         }
         settingsPanel.border = JBUI.Borders.empty(12)
 
