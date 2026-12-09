@@ -1,0 +1,10 @@
+<!-- Classic UI tool window icon (13x13), dark theme. Colours from pluginIcon_dark.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 16 16">
+  <path d="M3.3 5.2L2.2 3.2M8.7 5.2L9.8 3.2" stroke="#4ADE80" stroke-width="1" stroke-linecap="round"/>
+  <path d="M1.5 8.5A4.5 4.5 0 0 1 10.5 8.5Z" fill="#4ADE80"/>
+  <circle cx="4.3" cy="6.9" r="0.7" fill="#1F1F1F"/>
+  <circle cx="7.7" cy="6.9" r="0.7" fill="#1F1F1F"/>
+  <path d="M9 9H12.5L15 11.5V15H9Z" fill="#3B82F6"/>
+  <path d="M12.5 9V11.5H15" fill="none" stroke="#E5E7EB" stroke-width="0.6"/>
+  <path d="M10.3 12.5H13.5M10.3 13.9H12.6" stroke="#E5E7EB" stroke-width="0.7" stroke-linecap="round"/>
+</svg>

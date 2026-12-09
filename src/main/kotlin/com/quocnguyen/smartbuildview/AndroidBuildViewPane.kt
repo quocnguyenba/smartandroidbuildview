@@ -6,7 +6,14 @@ import com.intellij.ide.SelectInTarget
 import com.intellij.ide.projectView.ProjectView
 import com.intellij.ide.projectView.impl.ProjectAbstractTreeStructureBase
 import com.intellij.ide.projectView.impl.ProjectViewPane
+import com.intellij.openapi.actionSystem.ActionUpdateThread
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.DefaultActionGroup
+import com.intellij.openapi.actionSystem.ToggleAction
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.module.Module
+import com.intellij.openapi.project.ModuleListener
+import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.module.ModuleManager
 import com.intellij.openapi.project.DumbAware
@@ -71,14 +78,31 @@ class AndroidBuildViewPane(project: Project) : ProjectViewPane(project), DumbAwa
      * that actually contain Android modules. For non-Android projects this view adds no
      * value (and would hide regular folders), so we keep it out of the dropdown.
      *
-     * Computed once and cached, since the project's Android-ness rarely changes at runtime.
+     * Not cached: on a fresh clone this runs before Gradle sync creates modules, so a cached
+     * `false` would hide the pane until reopen. [AndroidModulesListener] re-checks after sync.
      */
-    override fun isInitiallyVisible(): Boolean {
-        return isAndroidProjectCached
-            ?: AndroidProjectDetector.isAndroidProject(myProject).also { isAndroidProjectCached = it }
-    }
+    override fun isInitiallyVisible(): Boolean = AndroidProjectDetector.isAndroidProject(myProject)
 
-    private var isAndroidProjectCached: Boolean? = null
+    /** Adds every setting as a toggle to the Project view's gear (options) menu. */
+    override fun addToolbarActions(actionGroup: DefaultActionGroup) {
+        super.addToolbarActions(actionGroup)
+        val settings = ModuleFilesSettings.getInstance(myProject)
+        val group = DefaultActionGroup.createPopupGroup { "Android + Build" }
+        SETTING_GROUPS.forEachIndexed { index, (_, options) ->
+            if (index > 0) group.addSeparator()
+            for (option in options) {
+                group.add(object : ToggleAction(option.label), DumbAware {
+                    override fun isSelected(e: AnActionEvent) = option.property.get(settings.state)
+                    override fun setSelected(e: AnActionEvent, state: Boolean) {
+                        option.property.set(settings.state, state)
+                        ModuleFilesSettings.notifyChanged(myProject)
+                    }
+                    override fun getActionUpdateThread() = ActionUpdateThread.BGT
+                })
+            }
+        }
+        actionGroup.add(group)
+    }
 
     private fun VFileEvent.isRelevantResourceCreateEvent(): Boolean {
         if (this !is VFileCreateEvent && this !is VFileCopyEvent) return false
@@ -140,6 +164,24 @@ class AndroidBuildViewPane(project: Project) : ProjectViewPane(project), DumbAwa
 }
 
 /**
+ * Shows the pane and settings tool window once Gradle sync adds Android modules, for projects
+ * that were opened before their modules existed (e.g. a fresh clone).
+ */
+class AndroidModulesListener : ModuleListener {
+    override fun modulesAdded(project: Project, modules: List<Module>) {
+        val projectView = ProjectView.getInstance(project)
+        if (projectView.getProjectViewPaneById(AndroidBuildViewPane.ID) != null) return
+        if (!AndroidProjectDetector.isAndroidProject(project)) return
+        ApplicationManager.getApplication().invokeLater({
+            if (projectView.getProjectViewPaneById(AndroidBuildViewPane.ID) == null) {
+                projectView.addProjectPane(AndroidBuildViewPane(project))
+            }
+            ToolWindowManager.getInstance(project).getToolWindow(AndroidBuildSettingsToolWindowFactory.ID)?.isAvailable = true
+        }, project.disposed)
+    }
+}
+
+/**
  * Detects whether a project should be treated as an Android project.
  *
  * Kept as a top-level object (rather than in an extension implementation's companion)
@@ -152,26 +194,25 @@ object AndroidProjectDetector {
      *
      * Uses lightweight, index-free heuristics so it can run safely during project view
      * setup: a module is considered Android if it has an `AndroidManifest.xml` under
-     * `src/main`, or its build script applies/declares the Android Gradle plugin (covers
-     * the `com.android.*` ids and the `android { }` configuration block, including
-     * version-catalog `alias(...)` usages).
+     * `src/main` (or `src/androidMain` for KMP), or its build script sets up Android
+     * (see [isAndroidBuildScript]).
      */
     fun isAndroidProject(project: Project): Boolean {
         return ModuleManager.getInstance(project).modules.any { module ->
             val dir = ModuleRootManager.getInstance(module).contentRoots.firstOrNull()
                 ?: return@any false
 
-            // Strong signal: a manifest in the standard Android source layout.
-            if (dir.findFileByRelativePath("src/main/AndroidManifest.xml") != null) return@any true
+            // Strong signal: a manifest in the standard Android or KMP source layout.
+            if (dir.findFileByRelativePath("src/main/AndroidManifest.xml") != null ||
+                dir.findFileByRelativePath("src/androidMain/AndroidManifest.xml") != null
+            ) return@any true
 
             val buildFile = dir.findChild("build.gradle.kts")
                 ?: dir.findChild("build.gradle")
                 ?: return@any false
 
             try {
-                val content = String(buildFile.contentsToByteArray())
-                content.contains("com.android") ||
-                    Regex("(^|\\s)android\\s*\\{").containsMatchIn(content)
+                isAndroidBuildScript(String(buildFile.contentsToByteArray()))
             } catch (_: Exception) {
                 false
             }
