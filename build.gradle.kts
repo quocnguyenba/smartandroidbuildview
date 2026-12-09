@@ -1,4 +1,5 @@
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -39,7 +40,13 @@ java {
 }
 
 kotlin {
-    compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        // Don't generate bridge overrides for platform interface default methods (e.g. every
+        // ToolWindowFactory default). Those bridges call deprecated/experimental/internal APIs the
+        // plugin never uses, which the Marketplace Plugin Verifier then reports as warnings.
+        jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
+    }
 }
 
 intellijPlatform {
