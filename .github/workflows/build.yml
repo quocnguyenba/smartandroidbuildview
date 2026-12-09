@@ -36,6 +36,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+          # Lets setup-gradle save/restore the configuration cache ("Configuration cache entry reused").
+          # Create once: openssl rand -base64 16 -> repo secret GRADLE_ENCRYPTION_KEY. Skipped if unset.
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       
       - name: Make gradlew executable
         run: chmod +x ./gradlew
