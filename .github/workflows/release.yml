@@ -44,8 +44,9 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      # verifyPlugin runs the JetBrains Plugin Verifier against the currently recommended IDEs
       - name: Build and verify plugin
-        run: ./gradlew buildPlugin verifyPlugin --no-daemon --parallel
+        run: ./gradlew buildPlugin verifyPluginStructure verifyPlugin --no-daemon --parallel
 
       - name: Get version from tag
         id: get_version
