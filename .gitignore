@@ -3,6 +3,9 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
+# IntelliJ Platform Gradle Plugin cache
+.intellijPlatform/
+
 # IntelliJ IDEA
 .idea/
 *.iml
@@ -32,3 +35,4 @@ Thumbs.db
 # Logs
 *.log
 .junie
+graphify-out

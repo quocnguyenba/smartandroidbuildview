@@ -47,9 +47,11 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
       
-      # Run all tasks in single command to leverage Gradle's incremental build
+      # Run all tasks in single command to leverage Gradle's incremental build.
+      # verifyPluginStructure is the fast plugin.xml/structure check; the full Plugin Verifier
+      # (verifyPlugin, downloads several IDEs) runs on release.
       - name: Build, test, and verify plugin
-        run: ./gradlew buildPlugin test verifyPlugin --no-daemon --parallel
+        run: ./gradlew buildPlugin test verifyPluginStructure --no-daemon --parallel
       
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v7
