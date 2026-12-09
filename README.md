@@ -101,6 +101,22 @@ This plugin solves that by:
 
 Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
 
+### Branching and releases
+
+This repo uses [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow): `main` is the only long-lived branch and is always releasable.
+
+1. **Branch** from `main`: `feature/<name>` for features, `fix/<name>` for bug fixes.
+2. **Open a PR into `main`.** CI (`Build Plugin`) runs on the PR; merge once it's green, using **Rebase and merge** or **Squash and merge**.
+3. **Release** with a small PR that only bumps `version` in `build.gradle.kts` (for example "Release 1.2.2"). After it merges, tag that commit on `main` and push the tag:
+   ```bash
+   git checkout main && git pull
+   git tag v1.2.2 && git push origin v1.2.2
+   ```
+   The `Release Plugin` workflow builds, verifies, creates the GitHub release and publishes to the JetBrains Marketplace. It refuses tags that aren't on `main` or don't match `version`.
+4. **Hotfixes** follow the same steps: a `fix/*` branch, a PR into `main`, then tag.
+
+Don't bump `version` in feature or fix branches; only the release PR changes it.
+
 ## License
 
 ```
